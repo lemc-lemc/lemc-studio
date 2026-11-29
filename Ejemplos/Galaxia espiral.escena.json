@@ -1,0 +1,96 @@
+{
+  "version": 1,
+  "titulo": "Galaxia espiral",
+  "fondo": "#090f25",
+  "semilla": 441,
+  "capas": [
+    {
+      "nombre": "Estrellas de fondo",
+      "cantidad": 920,
+      "x": "r",
+      "y": "s",
+      "luz": ".14+.71*r*r*r+.085*sin(i+1.2*t)",
+      "caracteres": "..:+*",
+      "colores": [
+        "#394c82",
+        "#7b8ebd",
+        "#b6cde4",
+        "#fff0ca"
+      ],
+      "tono": "3.2*r*r*r"
+    },
+    {
+      "nombre": "Halo de polvo",
+      "cantidad": 1180,
+      "x": ".50+(.043+.44*r)*cos((a+.14*t-.36*r))",
+      "y": ".46+.47*(.043+.44*r)*sin((a+.14*t-.36*r))",
+      "luz": "(.17+.47*sin(11*a+29*r-1.15*t)*sin(11*a+29*r-1.15*t))*(1.16-.66*r)",
+      "caracteres": ".:-~*",
+      "colores": [
+        "#424994",
+        "#7256ad",
+        "#9b65ad",
+        "#df859f"
+      ],
+      "tono": "3.2*r"
+    },
+    {
+      "nombre": "Brazos espirales",
+      "cantidad": 1180,
+      "x": ".50+(.025+.451*r)*cos((tau*floor(3*s)/3+7.85*r+(.19-.07*r)*t+.26*sin(i*1.71)))",
+      "y": ".46+.47*(.025+.451*r)*sin((tau*floor(3*s)/3+7.85*r+(.19-.07*r)*t+.26*sin(i*1.71)))",
+      "luz": "(.49+.43*sin(i*.83-.49*t)*sin(i*.83-.49*t))*(1.09-.26*r)",
+      "caracteres": ".:=+*#@",
+      "colores": [
+        "#5079d8",
+        "#8196ef",
+        "#b38aee",
+        "#eb97bd",
+        "#ffe4bf"
+      ],
+      "tono": "clip(4.5*(1-r)+.45*sin(1.2*t+s*5),0,4)",
+      "panel": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "nombre": "Estrellas jóvenes",
+      "cantidad": 1100,
+      "x": ".50+(.025+.451*r)*cos((tau*floor(3*s)/3+7.85*r+(.19-.07*r)*t+.26*sin(i*1.71))+.18)*(.92+.13*sin(i))",
+      "y": ".46+.47*(.025+.451*r)*sin((tau*floor(3*s)/3+7.85*r+(.19-.07*r)*t+.26*sin(i*1.71))+.18)*(.92+.13*sin(i))",
+      "luz": "(.49+.43*sin(i*.61+.74*t)*sin(i*.61+.74*t))*(.82+.18*s)",
+      "caracteres": ".:+*o#@",
+      "colores": [
+        "#5b8cde",
+        "#94a5ed",
+        "#c5b8ff",
+        "#ffd7e6"
+      ],
+      "tono": "3.3*s",
+      "panel": [
+        "luz",
+        "tono"
+      ]
+    },
+    {
+      "nombre": "Núcleo cálido",
+      "cantidad": 900,
+      "x": ".50+.115*sqrt(r)*cos(a+.34*t)",
+      "y": ".46+.049*sqrt(r)*sin(a+.34*t)",
+      "luz": ".53+.41*(1-r)+.05*sin(i+.42*t)",
+      "caracteres": ".:+*#@",
+      "colores": [
+        "#d38299",
+        "#ffa890",
+        "#ffd3ab",
+        "#fff4dc"
+      ],
+      "tono": "clip(4.1*(1-r),0,3)",
+      "panel": [
+        "x",
+        "luz"
+      ]
+    }
+  ]
+}

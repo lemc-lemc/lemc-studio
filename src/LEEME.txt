@@ -1,4 +1,55 @@
-LEMC STUDIO 8.3.7
+LEMC STUDIO 8.4.4
+
+ESCENAS ASCII POR CÓDIGO
+Abre ASCII → Escenas por código → Cargar escena JSON. Elige la duración,
+la pista de audio y el acabado. Guarda el proyecto junto a la escena y al
+audio para poder moverlos juntos. Exportar variantes genera Con código y
+Solo ASCII. Las escenas por código exportan a 60 fps. El panel opcional
+desplaza las fórmulas en vertical, identifica su capa y muestra sus campos
+de posición, brillo y color según el JSON. «Firma superior» edita la firma que se ve
+arriba de la escena. Borra el texto del campo para desactivarla.
+El campo opcional panel prioriza las fórmulas de esa capa (por ejemplo,
+["y", "luz"]). Si una escena usa ese campo, se muestran esas capas y sus
+demás fórmulas. Una lista vacía excluye la capa. Si ninguna capa usa ese
+campo, el panel muestra todas las capas que tienen fórmulas escritas.
+
+En Fondo puedes usar De la escena (el fondo original del JSON), Negro,
+Color fijo o Dinámico. Elige un color fijo con el selector o escribe un
+valor #RRGGBB. En Dinámico, la paleta de los caracteres tiñe un resplandor
+que se desplaza suavemente. Intensidad dinámica va de 0 a 100. El fondo
+seleccionado se aplica a las dos variantes y se guarda con el proyecto.
+Opacidad del fondo del panel va de 0 a 100 y afecta solo su relleno.
+Velocidad del código admite de 12 a 100 píxeles por segundo en el lienzo
+interno. Configurar audio abre sus controles en la misma área del editor.
+
+La escena .escena.json guarda version (1), titulo, fondo (#RRGGBB), semilla
+y capas (de 1 a 40, hasta 10000 puntos en total). Cada capa acepta nombre,
+cantidad (1 a 1200), inicio, fin (segundos en el video), x, y, luz, tono,
+caracteres (de menor a mayor intensidad) y colores (lista de #RRGGBB).
+Las coordenadas x e y van de 0 a 1, con el origen arriba a la izquierda.
+Luz controla el brillo de 0 a 1. Tono selecciona un color desde el índice 0.
+
+En x, y, luz y tono se pueden usar números o fórmulas. t es el tiempo desde
+el inicio de la capa, i el índice desde 0, u la fracción del índice, r y s
+dos valores aleatorios fijos por punto, a el ángulo en radianes, pi y tau
+las constantes. Se admiten + - * / %, paréntesis, sin, cos, sqrt, exp, abs,
+floor, fract, min, max y clip. Ejemplo de círculo en 1080 × 1920:
+  "x": ".5+.25*cos(a+t)", "y": ".5+.140625*sin(a+t)", "luz": ".65+.35*cos(a-t)"
+
+Para dibujar una silueta, añade trazos a la capa. Un trazo empieza con
+[x,y]. Cada par posterior dibuja una recta hasta ese punto. Un segmento
+de seis valores [x1,y1,x2,y2,x,y] utiliza dos controles y el destino
+para producir una curva de Bézier cúbica. Para cerrar el trazo, termina
+en el punto inicial. Se admiten hasta 24 trazos por capa, sin conectarlos
+entre sí. Ejemplo de una curva y una línea de regreso:
+  "trazos": [[[0.20,0.55],[0.30,0.25,0.70,0.25,0.80,0.55],[0.20,0.55]]]
+px y py son las coordenadas del punto sobre el trazo. Puedes usar
+"x": "px" y "y": "py+.02*sin(2*t+8*px)" para ondular el contorno.
+Cada trazo admite un máximo de 127 segmentos.
+
+Desde PowerShell, en la carpeta del proyecto Reels:
+  & '.\Exportar con LEMC Studio.cmd' --proyecto 'Proyecto ASCII.json' --salida 'Reel.mp4' --variantes dos
+Con el ejecutable, añade --exportar antes de --proyecto.
 
 PERSONAJE INDEPENDIENTE
 En ASCII, elige una imagen o un video de fondo y abre Personaje.

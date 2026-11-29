@@ -1,4 +1,4 @@
-# Manual de uso de LEMC Studio 8.3.7
+# Manual de uso de LEMC Studio 8.4.4
 
 ## Abrir y guardar
 
@@ -52,3 +52,13 @@ Clima, iluminación y escenario se eligen en sus controles. La inspección de es
 ## Entrega y actualización
 
 Abre el MP4 final, mira inicio, cambios y cierre. Escucha el audio y vuelve a abrir el editable desde la carpeta que entregarás. Conserva originales y artefactos finales. Extrae una versión nueva en otra carpeta para mantener recuperables tanto la instalación anterior como tus proyectos.
+
+## Escenas por código
+
+1. En **ASCII → Escenas por código**, abre un proyecto de ejemplo o usa **Cargar escena JSON** para cargar los trazados y fórmulas de una escena nueva.
+2. Elige **De la escena**, **Negro**, **Color fijo** o **Dinámico**. Con **Color fijo**, pulsa **Elegir color…** o escribe `#RRGGBB`. Ajusta **Intensidad dinámica** de 0 a 100 para controlar la luz de fondo.
+3. Activa **Mostrar fórmulas de la escena** para ver las expresiones reales. Ajusta **Opacidad del fondo del panel** de 0 a 100 y **Velocidad del código** de 12 a 100 píxeles por segundo en el lienzo interno. Edita **Firma superior** o deja el campo vacío.
+4. En **Configurar audio**, elige **Archivo de audio**, selecciona un MP3 o WAV local y ajusta el inicio y el final. Previsualiza el montaje y guarda el proyecto junto a su escena y su audio.
+5. Pulsa **Exportar variantes** para generar **Con código** y **Solo ASCII**. Ambas usan el mismo fondo, audio y duración, y se exportan a 60 fps.
+
+Consulta [la guía de automatización](AUTOMATIZACION.md) para crear escenas por código o ejecutar el render en segundo plano.

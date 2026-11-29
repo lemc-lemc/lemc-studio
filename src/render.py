@@ -26,7 +26,7 @@ from reel_clock import ReelClock, visibility, visible_at
 
 ROOT = Path(__file__).resolve().parent
 FONT_DIR = Path(os.environ.get('WINDIR', r'C:\Windows')) / 'Fonts'
-PROJECT_VERSION = 12
+PROJECT_VERSION = 13
 WIDTH, HEIGHT, FPS = 720, 1280, 30
 INTRO, HOLD = 1.40, 1.7
 FINAL_SIZE, PREVIEW_SIZE = (1080, 1920), (540, 960)
@@ -890,6 +890,9 @@ EXPORT_RESOLUTIONS = {'1080 × 1920': FINAL_SIZE, '720 × 1280': (720, 1280),
 
 def export_options(project):
     fps = project.get('fps', FPS)
+    data = project.get('animacion_ascii')
+    if project.get('modo', 'ascii') == 'ascii' and isinstance(data, dict) and ascii_art.is_code_scene(data):
+        fps = 60
     quality = project.get('calidad_video', 'Máxima nitidez')
     resolution = project.get('resolucion_video', '1080 × 1920')
     if type(fps) is not int or fps not in (30, 60):
@@ -906,6 +909,8 @@ def render(source, output, on_progress=None, preview=False, cancel=None):
     assets = [Path(media['archivo']) for _, _, _, media in scenes if media]
     if animation and animation['fuente'] != 'Figura 3D':
         assets.append(Path(animation['archivo']))
+        if animation['archivo_escena_ascii']:
+            assets.append(Path(animation['archivo_escena_ascii']))
         if animation['archivo_personaje']:
             assets.append(Path(animation['archivo_personaje']))
     if output in (source.resolve(), recording, secondary, *assets):

@@ -33,7 +33,7 @@ from tool_gallery import ToolGallery
 
 
 ROOT = Path(__file__).resolve().parent
-VERSION = '8.3.7'
+VERSION = '8.4.4'
 PREVIEW_DIMENSIONS = (250, 444)
 BG, PANEL, FIELD = '#111019', '#191821', '#23222d'
 TEXT, MUTED, ACCENT = '#f5edf1', '#bcafbf', '#ffb4a3'
@@ -213,7 +213,7 @@ def save_project(path, project):
     if data.get('animacion_ascii'):
         animation = data['animacion_ascii'].copy()
         animation['mezcla'] = audio_mix.portable(audio_mix.normalize(animation.get('mezcla')), path.parent)
-        for key in ('archivo', 'pista', 'archivo_personaje'):
+        for key in ('archivo', 'pista', 'archivo_personaje', 'archivo_escena_ascii'):
             if animation.get(key):
                 asset = Path(animation[key])
                 if asset.parent == path.parent:
@@ -861,6 +861,7 @@ class Editor:
         self.canvas.itemconfigure(self.canvas_image, image=self.preview_image)
 
     def update_ascii_mode(self):
+        self.update_scene_fps()
         self.update_procedural_actions()
         if self.project['modo'] == 'ascii':
             self.lyric_shortcuts.pack_forget()
@@ -881,8 +882,17 @@ class Editor:
     def ascii_changed(self):
         self.dirty = True
         if self.project['modo'] == 'ascii':
+            self.update_scene_fps()
             self.update_procedural_actions()
             self.schedule_preview()
+
+    def update_scene_fps(self):
+        settings = {key: self.ascii_controls.variables[key].get() for key in ('fuente', 'figura')}
+        fixed = self.project['modo'] == 'ascii' and ascii_art.is_code_scene(settings)
+        self.export_fields[2].configure(values=('60',) if fixed else ('30', '60'))
+        if fixed:
+            self.export_fps.set('60')
+            self.project['fps'] = 60
 
     def procedural_selected(self):
         return self.project['modo'] == 'ascii' and ascii_art.is_procedural(
@@ -1963,7 +1973,10 @@ class Editor:
             messagebox.showinfo('Exportar ambas versiones', 'Elige un video, una imagen o un mundo ASCII en el editor.',
                                 parent=self.root)
             return
-        name = animation['figura'] if ascii_art.is_ascii_world(animation) else Path(animation['archivo']).stem
+        if animation['figura'] == ascii_art.escenas_codigo.NAME and ascii_art.is_ascii_world(animation):
+            name = Path(animation['archivo_escena_ascii']).stem
+        else:
+            name = animation['figura'] if ascii_art.is_ascii_world(animation) else Path(animation['archivo']).stem
         target = filedialog.asksaveasfilename(parent=self.root, defaultextension='.mp4',
                                                filetypes=[('Video MP4', '*.mp4')],
                                                title='Nombre común para los videos', initialfile=f'{name}.mp4')

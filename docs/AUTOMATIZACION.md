@@ -1,4 +1,4 @@
-# Automatización de LEMC Studio 8.3.7
+# Automatización de LEMC Studio 8.4.4
 
 ## Contrato de ejecución
 
@@ -93,3 +93,24 @@ Para montaje mixto usa `tramos_original` como `5-10; 18-24; 30-` o el punto úni
 Usa los nombres que devuelva el informe. Comprueba que el MP4 tenga la resolución, duración y frecuencia acordadas. Distingue 60 fps de codificación de un aumento real de movimiento cuando la fuente tiene menos fps. Abre el editable y resuelve sus medios. Escucha la pista para confirmar si es la original o la externa. Revisa cuadros claros y oscuros, encuadre, panel, texto y todas las transiciones. El [verificador](../.claude/skills/verificar-reel/SKILL.md) automatiza comprobaciones medibles.
 
 En Claude Code, abre la raíz del repositorio e invoca **/lemc-studio** para producir y **/verificar-reel** para comprobar la entrega. Otros agentes pueden leer esta guía y los mismos archivos de skill directamente. Las rutas de producción y los medios del usuario quedan en el proyecto donde se realice el encargo.
+
+## Automatizar escenas por código
+
+En el proyecto editable usa `modo: "ascii"`. Dentro de `animacion_ascii`, selecciona `fuente: "Figura 3D"`, `figura: "Escena por código"` y `archivo_escena_ascii` con la ruta al archivo `.escena.json`. Guarda el proyecto, la escena y el audio juntos para poder usar rutas relativas.
+
+El archivo de escena autónomo define `version`, `titulo`, `fondo`, `semilla` y `capas`. Cada capa puede definir posición (`x`, `y`), brillo (`luz`), color (`tono`) y el rango `inicio`/`fin`. `trazos` acepta caminos independientes compuestos por líneas y curvas cúbicas. Usa `px` y `py` para animar sus puntos. Consulta los límites y las variables en [LEEME](../src/LEEME.txt) y copia uno de los [ejemplos](../Ejemplos/) para iniciar un encargo nuevo.
+
+| Ajuste del proyecto | Valores |
+| --- | --- |
+| `fondo_escena_codigo` | `De la escena`, `Negro`, `Color fijo`, `Dinámico` |
+| `color_escena_codigo` | `#RRGGBB` para Color fijo |
+| `intensidad_fondo_codigo` | 0–100 para Dinámico |
+| `codigo`, `panel_reactivo`, `firma_ascii` | Mostrar fórmulas, adaptar el color del panel y definir la firma superior |
+| `opacidad_panel`, `velocidad_panel_codigo` | 0–100 y 12–100, respectivamente |
+| `sonido`, `pista`, `inicio`, `fin` | Fuente de audio, archivo local e intervalo seleccionado |
+
+```powershell
+& '.\Exportar con LEMC Studio.cmd' --proyecto '.\Ejemplos\Proyecto Galaxia.json' --salida '.\Galeria\Galaxia.mp4' --variantes dos
+```
+
+Comprueba el resultado con FFprobe. El modo Escenas por código exporta a 60 fps aunque el proyecto contenga `fps: 30`. En proyectos de 30 segundos deben aparecer 1.800 fotogramas. Verifica el fondo en ambas variantes, la pista de audio y la firma superior y el panel en Con código.

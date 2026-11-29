@@ -1,0 +1,47 @@
+{
+  "version_proyecto": 13,
+  "titulo": [
+    "Colibrí y flor",
+    ""
+  ],
+  "audio_local": "",
+  "segundos_por_verso": 3.05,
+  "introduccion": 1.4,
+  "inicio_audio": 0.0,
+  "fin_audio": null,
+  "modo": "ascii",
+  "animacion_ascii": {
+    "fuente": "Figura 3D",
+    "figura": "Escena por código",
+    "archivo_escena_ascii": "Colibrí y flor.escena.json",
+    "duracion": 8,
+    "codigo": true,
+    "panel_reactivo": true,
+    "opacidad_panel": 58,
+    "firma_ascii": "𝔏𝔈𝔐ℭ",
+    "sonido": "Silencio",
+    "pista": "",
+    "fondo_escena_codigo": "Negro",
+    "inicio": 0,
+    "fin": null
+  },
+  "mezcla_audio": {
+    "ganancia": 0.0,
+    "entrada": 0.0,
+    "salida": 0.0,
+    "nivelar": false,
+    "pista_extra": "",
+    "ganancia_extra": -12.0,
+    "retardo_extra": 0.0,
+    "recorte_extra": 0.0
+  },
+  "escenas": [
+    {
+      "archivo": "escena_01.js",
+      "versos": []
+    }
+  ],
+  "fps": 60,
+  "calidad_video": "Máxima nitidez",
+  "resolucion_video": "1080 × 1920"
+}

@@ -16,6 +16,7 @@ import arte_procedural
 import caballero_del_faro
 import faro_tormenta
 import mundos_ascii
+import escenas_codigo
 import planos
 import personaje
 
@@ -26,7 +27,7 @@ CELL_W, CELL_H = 8, 10
 COLUMNS, ROWS = WIDTH // CELL_W, STAGE_HEIGHT // CELL_H
 ASCII_WORLDS = {caballero_del_faro.NAME: caballero_del_faro.Scene, faro_tormenta.NAME: faro_tormenta.prepare,
                 **dict.fromkeys(mundos_ascii.NAMES, mundos_ascii.prepare)}
-FIGURES = (*DESIGNS, *arte_procedural.NAMES, *ASCII_WORLDS)
+FIGURES = (*DESIGNS, *arte_procedural.NAMES, *ASCII_WORLDS, escenas_codigo.NAME)
 SOURCES = ('Figura 3D', 'Imagen', 'Video')
 MEDIA_STYLES = ('ASCII', 'Pixel art')
 HYBRID_MODES = ('Escena completa', 'Entorno en ASCII', 'Protagonista en ASCII')
@@ -38,6 +39,9 @@ GLYPHS = ' ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.:+*#@·▲◆■'
 GLYPH_ID = {glyph: i for i, glyph in enumerate(GLYPHS)}
 LEAF, FROST, TRUNK, LIGHT, RED, GOLD, STAR, GIFT, RIBBON, SHADE, EMBLEM = range(11)
 DEFAULTS = {
+    'archivo_escena_ascii': '',
+    'fondo_escena_codigo': escenas_codigo.BACKGROUND_MODES[0], 'color_escena_codigo': '#141014',
+    'intensidad_fondo_codigo': 58, 'velocidad_panel_codigo': escenas_codigo.PANEL_SPEED,
     'mundo_luz': mundos_ascii.LIGHTING[0], 'mundo_clima': mundos_ascii.WEATHER[0],
     'animacion_fuente': MEDIA_ANIMATIONS[0], 'intensidad_movimiento': 65, 'estela_ascenso': False,
     'puntos_escape': '',
@@ -117,13 +121,15 @@ def config(raw, folder=None):
     for key, choices in (('figura', FIGURES), ('paleta', PALETTES), ('fuente', SOURCES), ('ajuste', FITS),
                          ('mundo_luz', mundos_ascii.LIGHTING), ('mundo_clima', mundos_ascii.WEATHER),
                          ('movimiento_imagen', IMAGE_MOVEMENTS), ('animacion_fuente', MEDIA_ANIMATIONS), ('giro_video', VIDEO_ROTATIONS),
-                         ('estilo_media', MEDIA_STYLES), ('modo_hibrido', HYBRID_MODES), ('modo_color', MEDIA_COLORS), ('sonido', SOUNDS), ('tema_codigo', CODE_THEMES)):
+                         ('estilo_media', MEDIA_STYLES), ('modo_hibrido', HYBRID_MODES), ('modo_color', MEDIA_COLORS), ('sonido', SOUNDS),
+                         ('tema_codigo', CODE_THEMES), ('fondo_escena_codigo', escenas_codigo.BACKGROUND_MODES)):
         if data[key] not in choices:
             raise ValueError(f'Selecciona una opción válida para «{key}».')
     for key, low, high in (('duracion', 2, 120), ('tolerancia_color', 5, 50), ('opacidad_panel', 0, 100), ('tamano_mensaje', 0, 52), ('ritmo_flujo_orbital', 1, 40), ('velocidad_video', .25, 3), ('vueltas', -3, 3), ('columnas', 28, 135),
                            ('mensaje_desde', 0, 95), ('mensaje_completo', 0, 96), ('mensaje_hasta', 0, 100),
                            ('contraste', 0.4, 3), ('brillo', -0.5, 0.5), ('inicio', 0, math.inf),
-                           ('intensidad_movimiento', 0, 100), ('fundido_video', 0, 3)):
+                           ('intensidad_movimiento', 0, 100), ('fundido_video', 0, 3),
+                           ('intensidad_fondo_codigo', 0, 100), ('velocidad_panel_codigo', 12, 100)):
         try:
             value = float(str(data[key]).replace(',', '.'))
         except (ValueError, TypeError):
@@ -188,13 +194,13 @@ def config(raw, folder=None):
     for key in ('particulas', 'detalles', 'codigo', 'invertir', 'bucle', 'realzar_bordes', 'detalle_sombras', 'panel_compacto', 'polvo_dorado', 'suavizar_bordes', 'nieve_ascii', 'led_navidad', 'estrella_destellos', 'regalos_extra', 'nevada_intensa', 'cierre_invernal', 'mensaje_fundido', 'margen_tiktok', 'lienzo_original', 'fondo_estadio', 'zoom_progresivo', 'movimiento_orbital', 'flujo_orbital', 'flujo_exterior', 'escena_amplia', 'escena_maxima', 'solo_video', 'realce_estela', 'estela_ascenso', 'mantener_codigo', 'repetir_audio', 'prueba_reescalada'):
         if type(data[key]) is not bool:
             raise ValueError('Los interruptores de la animación deben ser verdaderos o falsos.')
-    for key in ('color_figura', 'color_fondo', 'color_protagonista'):
+    for key in ('color_figura', 'color_fondo', 'color_protagonista', 'color_escena_codigo'):
         if key in data and (not isinstance(data[key], str) or not re.fullmatch('#[0-9a-fA-F]{6}', data[key])):
             raise ValueError('Elige un color RGB hexadecimal de seis dígitos.')
     ramp = data['rampa']
     if not isinstance(ramp, str) or not 2 <= len(ramp) <= 30 or not ramp.isprintable() or not ramp.strip():
         raise ValueError('La rampa necesita de 2 a 30 caracteres visibles o espacios, de menor a mayor densidad.')
-    for key in ('archivo', 'pista', 'archivo_personaje'):
+    for key in ('archivo', 'pista', 'archivo_personaje', 'archivo_escena_ascii'):
         if not isinstance(data[key], str):
             raise ValueError('Selecciona un archivo local válido.')
         if data[key] and folder is not None:
@@ -514,8 +520,12 @@ def holiday_stage(background, offset):
     return Image.fromarray(colors.clip(0, 255).astype('uint8'))
 
 
+def is_code_scene(data):
+    return data.get('fuente', DEFAULTS['fuente']) == 'Figura 3D' and data.get('figura') == escenas_codigo.NAME
+
+
 def is_ascii_world(data):
-    return data['fuente'] == 'Figura 3D' and data['figura'] in ASCII_WORLDS
+    return data['fuente'] == 'Figura 3D' and (data['figura'] in ASCII_WORLDS or data['figura'] == escenas_codigo.NAME)
 
 
 def is_procedural(data):
@@ -523,6 +533,11 @@ def is_procedural(data):
 
 
 def prepare(data, font):
+    if is_code_scene(data):
+        if not data['archivo_escena_ascii']:
+            raise ValueError('Selecciona un JSON en Escenas por código.')
+        scene = escenas_codigo.Scene(data['archivo_escena_ascii'], font, glyph_atlas, data['velocidad_panel_codigo'])
+        return {'data': data, 'ascii_world': scene}
     if is_ascii_world(data):
         return {'data': data, 'ascii_world': ASCII_WORLDS[data['figura']](font, glyph_atlas)}
     if is_procedural(data):

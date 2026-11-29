@@ -57,6 +57,22 @@ class AsciiControls:
         sections.pack(fill='both', expand=True, padx=9, pady=9)
         main = self.section(sections, 'Composición')
         self.world_tab = self.section(sections, 'Mundos ASCII')
+        self.code_scene_tab = self.section(sections, 'Escenas por código')
+        self.code_scene_tab.columnconfigure(3, weight=1)
+        self.field(self.code_scene_tab, 0, 'Archivo de escena', 'archivo_escena_ascii', width=32)
+        ttk.Button(self.code_scene_tab, text='Cargar escena JSON…', command=self.load_code_scene).grid(
+            row=0, column=2, columnspan=2, sticky='w', padx=(8, 0))
+        self.field(self.code_scene_tab, 1, 'Fondo', 'fondo_escena_codigo', ascii_art.escenas_codigo.BACKGROUND_MODES, width=15)
+        self.field(self.code_scene_tab, 1, 'Intensidad dinámica (%)', 'intensidad_fondo_codigo', width=6, column=2)
+        self.field(self.code_scene_tab, 2, 'Color fijo', 'color_escena_codigo', width=14)
+        ttk.Button(self.code_scene_tab, text='Elegir color…', command=self.choose_code_background).grid(
+            row=2, column=2, columnspan=2, sticky='w', padx=(8, 0))
+        self.field(self.code_scene_tab, 3, 'Opacidad del fondo del panel (%)', 'opacidad_panel', width=6)
+        self.field(self.code_scene_tab, 3, 'Velocidad del código', 'velocidad_panel_codigo', width=6, column=2)
+        self.toggle(self.code_scene_tab, 4, 'codigo', 'Mostrar fórmulas de la escena')
+        self.toggle(self.code_scene_tab, 5, 'panel_reactivo', 'Adaptar el color del panel a la escena')
+        self.field(self.code_scene_tab, 6, 'Firma superior', 'firma_ascii', width=12)
+        self.field(self.code_scene_tab, 6, 'Segundos', 'duracion', width=8, column=2)
         worlds = ascii_art.mundos_ascii
         self.world_choice = tk.StringVar(self.parent, worlds.NAMES[0])
         ttk.Label(self.world_tab, text='Escenario', style='PanelMuted.TLabel').grid(row=0, column=0, sticky='w')
@@ -75,6 +91,8 @@ class AsciiControls:
         main.columnconfigure(3, weight=1)
         media = self.section(sections, 'Conversión de archivos')
         sound = self.section(sections, 'Audio ASCII')
+        ttk.Button(self.code_scene_tab, text='Configurar audio…', command=lambda: sections.select(sound)).grid(
+            row=7, column=0, columnspan=2, sticky='w', pady=(7, 0))
         effects = self.section(sections, 'Efectos y formato')
         effects.columnconfigure(3, weight=1)
         self.field(effects, 0, 'Nombre del panel Python', 'archivo_panel')
@@ -379,6 +397,36 @@ class AsciiControls:
                                 self.variables['mundo_luz'].get(), self.variables['mundo_clima'].get(),
                                 self.variables['particulas'].get())
 
+    def choose_code_background(self):
+        current = self.variables['color_escena_codigo']
+        initial = current.get()
+        try:
+            ascii_art.escenas_codigo.color(initial)
+        except ValueError:
+            initial = ascii_art.DEFAULTS['color_escena_codigo']
+        _, selected = colorchooser.askcolor(color=initial, title='Color de fondo de la escena', parent=self.parent)
+        if selected:
+            current.set(selected)
+            self.variables['fondo_escena_codigo'].set('Color fijo')
+
+    def load_code_scene(self):
+        path = filedialog.askopenfilename(parent=self.parent, title='Cargar escena ASCII por código',
+                                          filetypes=[('Escena JSON', '*.json')])
+        if not path:
+            return
+        try:
+            ascii_art.escenas_codigo.Scene(path, render.font, ascii_art.glyph_atlas)
+            data = self.settings()
+            data.update(fuente='Figura 3D', figura=ascii_art.escenas_codigo.NAME,
+                        archivo_escena_ascii=path, estilo_media='ASCII', solo_video=False,
+                        codigo=True, panel_reactivo=True)
+            if data['sonido'] == 'Audio del video':
+                data.update(sonido='Silencio', inicio=0, fin=None, repetir_audio=False)
+            self.set(data)
+            self.on_change()
+        except (OSError, ValueError) as error:
+            messagebox.showerror('No se pudo cargar la escena', str(error), parent=self.parent)
+
     def load_world(self):
         data = self.settings()
         name = self.world_choice.get()
@@ -395,6 +443,8 @@ class AsciiControls:
         if data['fuente'] == 'Figura 3D' and data['figura'] in ascii_art.mundos_ascii.NAMES:
             self.world_choice.set(data['figura'])
             self.sections.select(self.world_tab)
+        elif data['fuente'] == 'Figura 3D' and data['figura'] == ascii_art.escenas_codigo.NAME:
+            self.sections.select(self.code_scene_tab)
         self.colors = {key: data[key] for key in ('color_figura', 'color_fondo') if key in data}
         self.mix = audio_mix.normalize(data.get('mezcla'))
         self.loading = False

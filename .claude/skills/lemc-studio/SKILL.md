@@ -39,3 +39,6 @@ Busca primero la función en la versión detectada. Puntos de entrada habituales
 
 Aplica el cambio mínimo al editor real y prueba el flujo que usará el usuario, incluido abrir proyectos anteriores cuando cambie el esquema. Evita crear un renderizador paralelo, un segundo editor o un instalador para una tarea que ya resuelve LEMC Studio. Diferencia en la entrega qué versión usaste, qué verificaste y qué depende de funciones de otra versión.
 
+## Animaciones creadas a pedido
+
+Usa **Escenas por código** para solicitudes como lluvia, galaxias, olas o siluetas animadas. Parte de un [proyecto de ejemplo](../../../Ejemplos/) y escribe el `.escena.json` para el pedido. Anima contornos con `trazos`, `px` y `py`, o partículas con fórmulas en `x`, `y`, `luz` y `tono`. Usa las opciones de fondo, color y panel documentadas en la [guía](../../../docs/AUTOMATIZACION.md#automatizar-escenas-por-código). Este modo exporta a 60 fps. Si se pide música, usa la pista local del usuario y comprueba el recorte en ambos MP4.
